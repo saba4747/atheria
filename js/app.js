@@ -12,6 +12,12 @@ const AUTO_NEXT_DELAY = 1500;
 let pages = [];
 let navItems = [];
 
+// Eitaa WebApp navigation state. The home page is the root of the mini-app.
+let atheriaPageHistory = ["home"];
+let eitaaWebApp = null;
+let eitaaBackButtonHandler = null;
+let eitaaIdentityVerificationPromise = null;
+
 let timerInterval = null;
 let autoAdvanceTimer = null;
 let secondsLeft = 60;
@@ -367,10 +373,115 @@ async function loadLeaderboard(options = {}) {
 }
 
 // ----------------------------------
+// اتصال به SDK ایتا و دکمه بازگشت داخلی
+// ----------------------------------
+
+function getActivePageName() {
+  const activePage = document.querySelector(".page.active");
+  return activePage?.id?.replace(/^page-/, "") || "home";
+}
+
+function syncEitaaBackButton(name = getActivePageName()) {
+  const backButton = eitaaWebApp?.BackButton;
+  if (!backButton) return;
+
+  try {
+    if (name === "home") backButton.hide();
+    else backButton.show();
+  } catch (error) {
+    console.warn("Eitaa BackButton could not be updated:", error);
+  }
+}
+
+function handleAtheriaBackNavigation() {
+  // A back press closes the top-most dialog before changing the page.
+  const visibleModal = document.querySelector(".modal:not(.hidden)");
+  if (visibleModal) {
+    visibleModal.classList.add("hidden");
+    return;
+  }
+
+  const currentPage = getActivePageName();
+  if (currentPage === "home") {
+    syncEitaaBackButton("home");
+    return;
+  }
+
+  if (atheriaPageHistory.length > 1) atheriaPageHistory.pop();
+  const previousPage = atheriaPageHistory[atheriaPageHistory.length - 1] || "home";
+  showPage(previousPage, { fromHistory: true });
+}
+
+function initializeEitaaWebApp() {
+  eitaaWebApp = window.Eitaa?.WebApp || null;
+  if (!eitaaWebApp) return;
+
+  try {
+    eitaaWebApp.ready?.();
+    eitaaWebApp.expand?.();
+    eitaaWebApp.BackButton?.hide();
+
+    if (eitaaWebApp.BackButton?.onClick && !eitaaBackButtonHandler) {
+      eitaaBackButtonHandler = handleAtheriaBackNavigation;
+      eitaaWebApp.BackButton.onClick(eitaaBackButtonHandler);
+    }
+  } catch (error) {
+    console.warn("Eitaa WebApp SDK initialization failed:", error);
+  }
+}
+
+async function verifyEitaaIdentityIfAvailable() {
+  if (eitaaIdentityVerificationPromise) return eitaaIdentityVerificationPromise;
+
+  eitaaIdentityVerificationPromise = (async () => {
+    const webApp = window.Eitaa?.WebApp;
+    if (!webApp) return { inEitaa: false, verified: false };
+
+    const initData = typeof webApp.initData === "string" ? webApp.initData : "";
+    if (!initData.trim()) {
+      console.warn("Eitaa WebApp is available, but initData is empty.");
+      showToast("اطلاعات ورود ایتا دریافت نشد؛ اتریا را از لینک رسمی برنامک باز کن.");
+      return { inEitaa: true, verified: false };
+    }
+
+    // Only the raw initData string is sent. Do not use initDataUnsafe for authentication.
+    const result = await invokeAtheriaProfileAction("verify_eitaa_init_data", {
+      init_data: initData
+    });
+    window.ATHERIA_EITAA_USER = result.user || null;
+    return { inEitaa: true, verified: true, user: result.user || null };
+  })();
+
+  try {
+    return await eitaaIdentityVerificationPromise;
+  } finally {
+    eitaaIdentityVerificationPromise = null;
+  }
+}
+
+// ----------------------------------
 // مدیریت صفحات
 // ----------------------------------
 
-function showPage(name) {
+function returnToPreviousAtheriaPage(fallbackPage = "home") {
+  const currentPage = getActivePageName();
+  const lastHistoryPage = atheriaPageHistory[atheriaPageHistory.length - 1];
+  if (currentPage !== fallbackPage && lastHistoryPage === currentPage && atheriaPageHistory.length > 1) {
+    atheriaPageHistory.pop();
+  }
+  const previousPage = atheriaPageHistory[atheriaPageHistory.length - 1] || fallbackPage;
+  showPage(previousPage, { fromHistory: true });
+}
+
+function showPage(name, options = {}) {
+  const currentPage = getActivePageName();
+  if (currentPage !== name && !options.fromHistory) {
+    if (name === "home") {
+      atheriaPageHistory = ["home"];
+    } else if (atheriaPageHistory[atheriaPageHistory.length - 1] !== name) {
+      atheriaPageHistory.push(name);
+    }
+  }
   pages.forEach(page => {
     page.classList.toggle(
       "active",
@@ -408,6 +519,8 @@ function showPage(name) {
   } else if (name === "leaderboard") {
     void loadLeaderboard();
   }
+
+  syncEitaaBackButton(name);
 }
 
 // ----------------------------------
@@ -732,7 +845,7 @@ async function loadFreeQuestion(topicButton) {
       currentQuestion = null;
       currentQuestionSessionId = null;
       stopTimer();
-      showPage("test");
+      returnToPreviousAtheriaPage("test");
       setMessage(
         message,
         "سؤال‌های این مجموعه به پایان رسید. برای شروع دوباره، همین دسته را دوباره انتخاب کن.",
@@ -807,7 +920,7 @@ async function loadFreeQuestion(topicButton) {
   } catch (error) {
     console.error("Arianet question loading error:", error);
     stopTimer();
-    showPage("test");
+    returnToPreviousAtheriaPage("test");
     setMessage(
       message,
       error.message || "دریافت سؤال از پایگاه داده ناموفق بود.",
@@ -1592,6 +1705,15 @@ function bindPageEvents() {
     if (event === "USER_UPDATED" || event === "SIGNED_IN" || event === "TOKEN_REFRESHED") {
       window.setTimeout(() => refreshAtheriaAccountStatus(), 0);
     }
+    if (event === "SIGNED_IN" && window.Eitaa?.WebApp) {
+      // Retry linking after the user signs in to an existing permanent Atheria account.
+      window.setTimeout(() => {
+        void verifyEitaaIdentityIfAvailable().catch(error => {
+          console.error("Eitaa identity verification after sign-in failed:", error);
+          showToast(error?.message || "پیوند حساب ایتا تأیید نشد.");
+        });
+      }, 0);
+    }
     });
   }
 
@@ -1737,7 +1859,7 @@ function bindPageEvents() {
 
     clearAutoAdvance();
     stopTimer();
-    showPage("test");
+    returnToPreviousAtheriaPage("test");
   });
 
   // باز کردن مستقیم پنجره ویرایش نام
@@ -1898,8 +2020,10 @@ function bindPageEvents() {
 // ----------------------------------
 
 function initAtheria() {
+  initializeEitaaWebApp();
   pages = [...document.querySelectorAll(".page")];
   navItems = [...document.querySelectorAll(".nav-item")];
+  syncEitaaBackButton("home");
 
   bindPageEvents();
   renderTip();
@@ -1907,8 +2031,18 @@ function initAtheria() {
   ensureAtheriaSession()
     .then(async () => {
       console.info("نشست کاربر اتریا فعال است.");
-      loadQuestionCategories();
 
+      if (window.Eitaa?.WebApp) {
+        try {
+          const eitaaAuth = await verifyEitaaIdentityIfAvailable();
+          if (eitaaAuth.verified) console.info("Eitaa identity was verified by the server.");
+        } catch (eitaaAuthError) {
+          console.error("Eitaa identity verification failed:", eitaaAuthError);
+          showToast(eitaaAuthError?.message || "تأیید هویت ایتا انجام نشد.");
+        }
+      }
+
+      loadQuestionCategories();
       await refreshAtheriaAccountStatus();
       try {
         await mergePendingGuestData();
