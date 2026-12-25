@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#15803d">
+  <title>اتریا | چالش‌های کوتاه</title>
+  <meta name="description" content="اتریا؛ برنامک چالش‌های کوتاه، آزمون آزاد، چالش روزانه و یادگیری در ۱۵ موضوع.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="images/atheria-app-icon.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar glass">
+      <a class="brand" href="#" data-page="home" aria-label="صفحه خانه ATHERIA">
+        <span class="brand-mark" style="display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;min-width:48px;padding:0;overflow:hidden;background:transparent;box-shadow:none;border-radius:12px;">
+          <img src="images/atheria-app-icon.png" alt="لوگوی ATHERIA" style="display:block;width:100%;height:100%;object-fit:contain;border-radius:12px;">
+        </span>
+        <span><strong>ATHERIA</strong><small>اتریا | چالش‌های کوتاه</small></span>
+      </a>
+      <div class="top-actions">
+        <button class="profile-chip" data-page="profile"><span class="avatar" id="header-avatar">ا</span><span id="header-greeting">سلام، کاربر اتریا</span></button>
+      </div>
+    </header>
+
+    <main>
+      <section id="page-home" class="page active">
+        <div class="welcome-row">
+          <div><p class="eyebrow">داشبورد شما</p><h1>امروز آماده‌ی یک چالش تازه‌ای؟</h1><p class="muted">دانشت رو بسنج، چیز تازه یاد بگیر و هر روز پیشرفت کن.</p></div>
+          <div class="streak glass"><span>✦</span><strong><span id="home-streak-days">—</span> روز</strong><small>تداوم فعالیت</small></div>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat-card glass"><span class="stat-icon">✧</span><div><small>امتیاز ۷ روز اخیر</small><strong id="weekly-points" aria-live="polite">—</strong></div></article>
+          <article class="stat-card glass"><span class="stat-icon">✓</span><div><small>پاسخ‌های ثبت‌شده</small><strong id="home-attempt-count" aria-live="polite">—</strong></div></article>
+          <article class="stat-card glass"><span class="stat-icon">♛</span><div><small>رتبه ۷ روز اخیر</small><strong id="home-weekly-rank" aria-live="polite">—</strong></div></article>
+        </div>
+
+        <article class="daily-card">
+          <div class="daily-orb">۶۰<span>ثانیه</span></div>
+          <div class="daily-copy"><span class="pill pill-light">چالش روزانه</span><h2>یک سؤال، یک دقیقه، یک امتیاز!</h2><p>سؤال امروزت آماده است. ببین چقدر سریع و دقیق جواب می‌دی.</p><button class="btn btn-white" data-page="quiz">شروع چالش امروز <span>←</span></button></div>
+          <div class="daily-spark">✳</div>
+        </article>
+
+        <div class="section-heading"><div><p class="eyebrow">بخش‌های اتریا</p><h2>از کجا شروع کنیم؟</h2></div></div>
+        <div class="feature-grid">
+          <button class="feature-card glass" data-page="test"><span class="feature-icon mint">⌘</span><strong>تست بزن</strong><small>سؤال‌های بیشتر در موضوع دلخواهت</small><span class="card-arrow">←</span></button>
+          <button class="feature-card glass" data-page="tip"><span class="feature-icon yellow">✦</span><strong>نکته امروز</strong><small>یک دانستنی کوتاه برای هر روز</small><span class="card-arrow">←</span></button>
+          <button class="feature-card glass" data-page="leaderboard"><span class="feature-icon violet">♛</span><strong>جدول رتبه‌بندی</strong><small>رتبه‌بندی بر اساس امتیازهای ۷ روز اخیر</small><span class="card-arrow">←</span></button>
+          <button class="feature-card glass" data-page="profile"><span class="feature-icon mint">◎</span><strong>پروفایل من</strong><small>سوابق و دستاوردها</small><span class="card-arrow">←</span></button>
+        </div>
+
+        <div class="section-heading"><div><p class="eyebrow">مشارکت کاربران</p><h2>اتریا با کمک تو بهتر می‌شه</h2></div></div>
+        <div class="participation-grid">
+          <article class="participation-card glass"><div class="participation-icon">✎</div><div><h3>پیشنهاد سؤال</h3><p>سؤال چهارگزینه‌ای خودت رو برای بررسی تیم اتریا بفرست.</p><button class="btn btn-outline" data-modal="suggest-modal">ثبت پیشنهاد سؤال</button></div></article>
+          <article class="participation-card glass"><div class="participation-icon report">⚑</div><div><h3>گزارش سؤال اشتباه</h3><p>اگر در سؤال یا پاسخ آن ایرادی دیدی، گزارش بده.</p><button class="btn btn-outline" data-modal="report-modal">گزارش مشکل</button></div></article>
+        </div>
+      </section>
+
+      <section id="page-quiz" class="page narrow-page">
+        <div class="quiz-top"><span class="pill">چالش روزانه</span><span class="points-label">★ یک امتیاز</span></div>
+        <div class="timer-panel glass"><div><small>زمان باقی‌مانده</small><strong id="timer">۰۱:۰۰</strong></div><div class="timer-track"><span id="timer-progress"></span></div></div>
+        <article class="question-card glass">
+          <div class="question-meta"><span id="daily-category">چالش روزانه</span><span>سؤال ۱ از ۱</span></div>
+          <h1 id="question-text">در حال دریافت سؤال چالش امروز...</h1>
+          <div id="answers" class="answers">
+            <button class="answer-option" data-answer="0"><span>الف</span> زمین</button>
+            <button class="answer-option" data-answer="1"><span>ب</span> مریخ</button>
+            <button class="answer-option" data-answer="2"><span>ج</span> مشتری</button>
+            <button class="answer-option" data-answer="3"><span>د</span> زحل</button>
+          </div>
+          <div id="quiz-feedback" class="feedback hidden" aria-live="polite"></div>
+          <button id="submit-exit" class="btn btn-primary full" disabled>ثبت پاسخ</button>
+        </article>
+        <p class="helper-text">پس از انتخاب پاسخ، نتیجه و توضیح کوتاه نمایش داده می‌شود.</p>
+      </section>
+
+      <section id="page-test" class="page narrow-page">
+        <button class="back-link" data-page="home">→ بازگشت به خانه</button><p class="eyebrow">یادگیری به انتخاب تو</p><h1>تست آزاد</h1><p class="muted">موضوع و سطح دلخواهت را انتخاب کن. سؤال‌ها مستقیماً از بانک اطلاعاتی اتریا دریافت می‌شوند.</p>
+        <button class="random-test-card" data-topic="آزمون تصادفی" aria-label="شروع آزمون تصادفی از همه موضوعات">
+          <span class="random-test-icon">⤨</span>
+          <span class="random-test-copy"><strong>آزمون تصادفی</strong><small>یک آزمون ترکیبی از تمام موضوعات</small></span>
+          <span class="random-test-arrow">←</span>
+        </button>
+        <label class="difficulty-label" for="difficulty-select">سطح دشواری</label>
+        <select id="difficulty-select" class="difficulty-select"><option value="all">ترکیبی از همه سطح‌ها</option><option value="easy">آسان</option><option value="medium">متوسط</option><option value="hard">دشوار</option></select>
+        <div class="section-heading"><div><p class="eyebrow">دسته اول</p><h2>قرآن و معارف اسلامی</h2></div></div>
+        <div class="topic-grid">
+          <button class="topic-card glass" data-topic="قرآن‌شناسی و علوم قرآن">۞<strong>قرآن‌شناسی و علوم قرآن</strong></button>
+          <button class="topic-card glass" data-topic="حفظ و قرائت قرآن">◉<strong>حفظ و قرائت قرآن</strong></button>
+          <button class="topic-card glass" data-topic="تفسیر قرآن">✦<strong>تفسیر قرآن</strong></button>
+          <button class="topic-card glass" data-topic="تدبر در قرآن">☼<strong>تدبر در قرآن</strong></button>
+          <button class="topic-card glass" data-topic="داستان‌های قرآنی">▤<strong>داستان‌های قرآنی</strong></button>
+          <button class="topic-card glass" data-topic="احادیث و معارف اسلامی">❖<strong>احادیث و معارف اسلامی</strong></button>
+        </div>
+        <div class="section-heading"><div><p class="eyebrow">دسته دوم</p><h2>موضوعات عمومی و مهارتی</h2></div></div>
+        <div class="topic-grid">
+          <button class="topic-card glass" data-topic="علوم و فناوری">⚗<strong>علوم و فناوری</strong></button>
+          <button class="topic-card glass" data-topic="تاریخ و جغرافیا">⌖<strong>تاریخ و جغرافیا</strong></button>
+          <button class="topic-card glass" data-topic="ادبیات و زبان">✧<strong>ادبیات و زبان</strong></button>
+          <button class="topic-card glass" data-topic="ریاضی و هوش">▦<strong>ریاضی و هوش</strong></button>
+          <button class="topic-card glass" data-topic="روان‌شناسی و مهارت‌های زندگی">◎<strong>روان‌شناسی و مهارت‌های زندگی</strong></button>
+          <button class="topic-card glass" data-topic="طبیعت و محیط زیست">❀<strong>طبیعت و محیط زیست</strong></button>
+          <button class="topic-card glass" data-topic="ورزش">⚽<strong>ورزش</strong></button>
+          <button class="topic-card glass" data-topic="هنر و فرهنگ">♬<strong>هنر و فرهنگ</strong></button>
+          <button class="topic-card glass" data-topic="دانستنی‌های عمومی">✦<strong>دانستنی‌های عمومی</strong></button>
+        </div><div id="topic-message" class="notice hidden" aria-live="polite"></div>
+      </section>
+
+      <section id="page-tip" class="page narrow-page"><p class="eyebrow">یادگیری روزانه</p><h1>نکته امروز</h1><article class="tip-card glass"><span class="feature-icon yellow">✦</span><span class="pill" id="tip-category">دانستنی علمی</span><h2 id="tip-title">چرا آسمان آبی دیده می‌شود؟</h2><p id="tip-body">مولکول‌های هوای جو، نور آبی خورشید را بیشتر از نور قرمز پراکنده می‌کنند. به همین دلیل نور آبی از جهت‌های مختلف به چشم ما می‌رسد و آسمان آبی دیده می‌شود.</p><small id="tip-reading-time">زمان مطالعه: کمتر از یک دقیقه</small></article><div class="button-row"><button id="next-tip" class="btn btn-primary">نکته بعدی</button><button class="btn btn-outline" data-page="home">خانه</button></div></section>
+
+      <section id="page-leaderboard" class="page narrow-page">
+        <button class="back-link" data-page="home">→ بازگشت به خانه</button>
+        <p class="eyebrow">رقابت هفت‌روزه</p>
+        <h1>رتبه‌بندی اتریا</h1>
+        <p class="muted">رتبه‌ها بر اساس امتیازهای ثبت‌شده در ۷ روز اخیر محاسبه می‌شوند.</p>
+        <div id="leaderboard-status" class="notice" aria-live="polite">در حال دریافت رتبه‌بندی واقعی...</div>
+        <div id="leaderboard-list" class="leaderboard glass" aria-live="polite"></div>
+      </section>
+
+      <section id="page-profile" class="page narrow-page">
+        <button class="back-link" data-page="home">→ بازگشت به خانه</button>
+        <p class="eyebrow">حساب کاربری</p>
+        <h1>پروفایل من</h1>
+        <div class="profile-card glass">
+          <span class="avatar profile-avatar" id="profile-avatar">ا</span>
+          <h2 id="profile-display-name">کاربر اتریا</h2>
+          <p class="muted" id="profile-member-since">در حال دریافت اطلاعات حساب...</p>
+          <button class="btn btn-outline" type="button" id="edit-profile-name">ویرایش نام</button>
+          <div class="profile-stats">
+            <div><strong id="profile-total-points" aria-live="polite">—</strong><small>امتیاز کل</small></div>
+            <div><strong id="profile-attempt-count" aria-live="polite">—</strong><small>پاسخ ثبت‌شده</small></div>
+            <div><strong id="profile-streak-days" aria-live="polite">—</strong><small>روز متوالی</small></div>
+          </div>
+        </div>
+        <div class="account-access-card glass">
+          <h2>حفظ حساب و سوابق</h2>
+          <p id="account-status" class="muted">در حال بررسی وضعیت حساب...</p>
+          <p class="account-help">می‌توانی ایمیل و شماره موبایل را به همین حساب متصل کنی. پس از تأیید شماره، ورود با شماره موبایل و رمز عبور هم امکان‌پذیر است؛ امتیازها و سوابق فعلی حفظ می‌شوند.</p>
+          <div class="account-actions">
+            <button class="btn btn-primary" type="button" id="account-register-btn">حفظ حساب با ایمیل</button>
+            <button class="btn btn-outline" type="button" id="account-login-btn">ورود با ایمیل</button>
+            <button class="btn btn-outline" type="button" id="account-phone-btn">اتصال شماره موبایل</button>
+            <button class="btn btn-outline hidden" type="button" id="account-password-btn">تنظیم یا تغییر رمز عبور</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav glass" aria-label="ناوبری اصلی"><button class="nav-item active" data-page="home"><span>⌂</span><small>خانه</small></button><button class="nav-item" data-page="leaderboard"><span>♛</span><small>رتبه‌بندی</small></button><button class="nav-item" data-page="profile"><span>◎</span><small>پروفایل</small></button></nav>
+  </div>
+
+  <div id="suggest-modal" class="modal hidden"><div class="modal-card glass"><button class="modal-close" data-close type="button">×</button><p class="eyebrow">مشارکت کاربران</p><h2>پیشنهاد سؤال</h2><form id="suggest-form"><label for="suggest-question-text">متن سؤال<textarea id="suggest-question-text" name="question_text" required minlength="5" maxlength="500" placeholder="سؤال خودت رو بنویس..."></textarea></label><div class="form-grid"><label for="suggest-option-0">گزینه الف<input id="suggest-option-0" name="option_0" required maxlength="200"></label><label for="suggest-option-1">گزینه ب<input id="suggest-option-1" name="option_1" required maxlength="200"></label><label for="suggest-option-2">گزینه ج<input id="suggest-option-2" name="option_2" required maxlength="200"></label><label for="suggest-option-3">گزینه د<input id="suggest-option-3" name="option_3" required maxlength="200"></label></div><label for="suggest-correct-index">پاسخ صحیح<select id="suggest-correct-index" name="correct_index" required><option value="">انتخاب کن</option><option value="0">الف</option><option value="1">ب</option><option value="2">ج</option><option value="3">د</option></select></label><label for="suggest-category-slug">دسته‌بندی<select id="suggest-category-slug" name="category_slug" required><option value="">انتخاب دسته</option><option value="quran-science">قرآن‌شناسی و علوم قرآن</option><option value="quran-recitation">حفظ و قرائت قرآن</option><option value="quran-tafsir">تفسیر قرآن</option><option value="quran-reflection">تدبر در قرآن</option><option value="quran-stories">داستان‌های قرآنی</option><option value="hadith-islamic">احادیث و معارف اسلامی</option><option value="science-technology">علوم و فناوری</option><option value="history-geography">تاریخ و جغرافیا</option><option value="literature-language">ادبیات و زبان</option><option value="math-logic">ریاضی و هوش</option><option value="psychology-life-skills">روان‌شناسی و مهارت‌های زندگی</option><option value="nature-environment">طبیعت و محیط زیست</option><option value="sports">ورزش</option><option value="arts-culture">هنر و فرهنگ</option><option value="general-knowledge">دانستنی‌های عمومی</option></select></label><p id="suggest-feedback" class="notice hidden" aria-live="polite"></p><button class="btn btn-primary full" type="submit">ارسال برای بررسی</button></form></div></div>
+  <div id="report-modal" class="modal hidden"><div class="modal-card glass"><button class="modal-close" data-close type="button">×</button><p class="eyebrow">بهبود کیفیت سؤال‌ها</p><h2>گزارش سؤال اشتباه</h2><p class="helper-text">گزارش به آخرین سؤال پاسخ‌داده‌شده یا سؤال فعال متصل می‌شود. اگر هنوز سؤالی دریافت نکرده‌ای، ابتدا یک آزمون را انجام بده.</p><form id="report-form"><label for="report-reason">دلیل گزارش<select id="report-reason" name="reason" required><option value="">انتخاب کن</option><option value="پاسخ صحیح اشتباه است">پاسخ صحیح اشتباه است</option><option value="متن سؤال ایراد دارد">متن سؤال ایراد دارد</option><option value="بیش از یک گزینه صحیح است">بیش از یک گزینه صحیح است</option><option value="گزینه صحیح وجود ندارد">گزینه صحیح وجود ندارد</option><option value="سایر موارد">سایر موارد</option></select></label><label for="report-details">توضیحات (اختیاری)<textarea id="report-details" name="details" maxlength="1000" placeholder="اگر توضیح بیشتری داری بنویس..."></textarea></label><p id="report-feedback" class="notice hidden" aria-live="polite"></p><button class="btn btn-primary full" type="submit">ثبت گزارش</button></form></div></div>
+  <div id="profile-name-modal" class="modal hidden">
+    <div class="modal-card glass">
+      <button class="modal-close" data-close type="button">×</button>
+      <p class="eyebrow">تنظیم حساب کاربری</p>
+      <h2>ویرایش نام</h2>
+      <form id="profile-name-form">
+        <label for="profile-name-input">نام نمایشی</label>
+        <input id="profile-name-input" name="display_name" type="text" minlength="2" maxlength="40" autocomplete="nickname" required placeholder="نام دلخواهت را بنویس">
+        <p class="helper-text">این نام در سربرگ و پروفایل اتریا نمایش داده می‌شود.</p>
+        <p id="profile-name-feedback" class="notice hidden" aria-live="polite"></p>
+        <button class="btn btn-primary full" type="submit">ذخیره نام</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="auth-modal" class="modal hidden">
+    <div class="modal-card glass">
+      <button class="modal-close" data-close type="button">×</button>
+      <p class="eyebrow">حساب کاربری اتریا</p>
+      <h2 id="auth-modal-title">حفظ حساب مهمان</h2>
+      <p id="auth-modal-description" class="muted">ایمیل خودت را وارد کن. لینک تأیید برایت ارسال می‌شود و سوابق همین حساب حفظ خواهد شد.</p>
+      <form id="auth-form">
+        <label id="auth-email-wrap" for="auth-email">ایمیل
+          <input id="auth-email" type="email" autocomplete="email" maxlength="254" required placeholder="name@example.com">
+        </label>
+        <label id="auth-phone-wrap" for="auth-phone" class="hidden">شماره موبایل
+          <input id="auth-phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="09123456789">
+        </label>
+        <label id="auth-password-wrap" for="auth-password" class="hidden">رمز عبور
+          <input id="auth-password" type="password" autocomplete="current-password" minlength="8" maxlength="72" placeholder="حداقل ۸ نویسه">
+        </label>
+        <label id="auth-confirm-wrap" for="auth-password-confirm" class="hidden">تکرار رمز عبور
+          <input id="auth-password-confirm" type="password" autocomplete="new-password" minlength="8" maxlength="72" placeholder="رمز عبور را دوباره وارد کن">
+        </label>
+        <p id="auth-feedback" class="notice hidden" aria-live="polite"></p>
+        <button class="btn btn-primary full" id="auth-submit" type="submit">ارسال ایمیل تأیید</button>
+      </form>
+      <div class="auth-modal-links">
+        <button type="button" id="auth-switch-login">قبلاً حساب دارم؛ ورود</button>
+        <button type="button" id="auth-switch-register">ساخت حساب با ایمیل</button>
+        <button type="button" id="auth-switch-phone-login">ورود با شماره موبایل</button>
+        <button type="button" id="auth-forgot-password">رمز عبور را فراموش کرده‌ام</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="phone-link-modal" class="modal hidden">
+    <div class="modal-card glass">
+      <button class="modal-close" data-close type="button">×</button>
+      <p class="eyebrow">اتصال شماره موبایل</p>
+      <h2>شماره‌ات را به حساب اتریا وصل کن</h2>
+      <p class="muted">شماره به همین حساب فعلی متصل می‌شود؛ حساب جدیدی ساخته نمی‌شود و امتیازها و سوابق حفظ می‌شوند. برای تأیید، یک کد پیامکی ارسال خواهد شد.</p>
+      <form id="phone-link-form">
+        <label for="phone-link-input">شماره موبایل
+          <input id="phone-link-input" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required placeholder="09123456789">
+        </label>
+        <label id="phone-link-code-wrap" class="hidden" for="phone-link-code">کد تأیید پیامکی
+          <input id="phone-link-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" pattern="[0-9۰-۹٠-٩]{6,10}" placeholder="کد پیامک‌شده">
+        </label>
+        <p id="phone-link-feedback" class="notice hidden" aria-live="polite"></p>
+        <button class="btn btn-primary full" id="phone-link-submit" type="submit">ارسال کد تأیید</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+ 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
