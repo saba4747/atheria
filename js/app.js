@@ -28,6 +28,9 @@ let currentQuestion = null;
 let lastAnsweredQuestionId = null;
 let currentQuizMode = "daily";
 let currentTipIndex = 0;
+let tips = [];
+const TIP_HISTORY_KEY = "atheria_tip_history_v1";
+const TIP_DAILY_KEY = "atheria_tip_daily_v1";
 
 let currentFreeTopicButton = null;
 let currentFreePoolKey = null;
@@ -1189,7 +1192,7 @@ function setAuthModalMode(mode) {
   const copy = {
     register: ["حفظ حساب مهمان", "ایمیل خودت را وارد کن. پس از تأیید ایمیل، برای حساب رمز عبور تعیین می‌کنی. شناسه و سوابق فعلی حفظ می‌شوند.", "ارسال ایمیل تأیید"],
     login: ["ورود به حساب اتریا", "با ایمیل و رمز عبوری که قبلاً ثبت کرده‌ای وارد شو. سوابق مهمان همین دستگاه نیز به حساب منتقل می‌شوند.", "ورود با ایمیل"],
-    "phone-login": ["ورود با شماره موبایل", "شماره موبایلی را که قبلاً به حساب اتریا متصل و تأیید کرده‌ای، همراه رمز عبور وارد کن. سوابق مهمان همین دستگاه نیز منتقل می‌شوند.", "ورود با موبایل"],
+    "phone-login": ["ورود به حساب قبلی با شماره موبایل", "اگر این شماره قبلاً حساب اتریا دارد، آن را دوباره به حساب مهمان وصل نکن. شماره و رمز همان حساب قبلی را وارد کن. اگر حساب فعلی مهمان باشد، سوابق مهمان همین دستگاه پس از ورود به حساب قبلی منتقل می‌شوند.", "ورود به حساب قبلی"],
     password: ["تنظیم رمز عبور", "برای حساب تأییدشده‌ات یک رمز عبور انتخاب کن تا بعداً با ایمیل یا شماره موبایل وارد شوی.", "ذخیره رمز عبور"]
   }[mode];
   if (title) title.textContent = copy[0];
@@ -1293,7 +1296,15 @@ async function submitAtheriaPhoneLink(event) {
     }
   } catch (error) {
     console.error("Phone linking error:", error);
-    setPhoneLinkFeedback(error?.message || "اتصال شماره انجام نشد.", true);
+    const message = String(error?.message || "");
+    if (/(already.*(registered|exists|used)|phone.*(exists|registered|already|in use)|user.*already|duplicate|شماره.*(ثبت|حساب|استفاده))/i.test(message)) {
+      setPhoneLinkFeedback(
+        "این شماره از قبل به یک حساب اتریا متصل است. آن را دوباره به حساب مهمان وصل نکن. از «ورود به حساب اتریا» سپس «ورود با شماره موبایل» استفاده کن و با همان شماره و رمز حساب قبلی وارد شو. اگر حساب فعلی‌ات مهمان باشد، سوابق مهمان پس از ورود به حساب قبلی منتقل می‌شود. اگر حساب فعلی‌ات دائمی است، فعلاً ادامه نده تا سوابق دو حساب جداگانه بررسی شوند.",
+        true
+      );
+    } else {
+      setPhoneLinkFeedback(message || "اتصال شماره انجام نشد.", true);
+    }
   } finally {
     if (submit) {
       submit.disabled = false;
@@ -1639,46 +1650,170 @@ async function loadQuestionCategories() {
 // نکته‌های روزانه
 // ----------------------------------
 
-const tips = [
-  {
-    category: "دانستنی علمی",
-    title: "چرا آسمان آبی است؟",
-    body: "مولکول‌های هوا نور آبی خورشید را بیشتر پراکنده می‌کنند."
-  },
-  {
-    category: "طبیعت",
-    title: "چرا برگ‌ها سبز هستند؟",
-    body: "رنگ‌دانه کلروفیل بخش زیادی از نور سبز را بازمی‌تاباند."
-  },
-  {
-    category: "فناوری",
-    title: "GPS چگونه کار می‌کند؟",
-    body: "گیرنده GPS با دریافت سیگنال چند ماهواره، موقعیت خود را محاسبه می‌کند."
-  },
-  {
-    category: "فضا",
-    title: "یک روز در زهره چقدر طول می‌کشد؟",
-    body: "یک چرخش زهره به دور محور خودش حدود ۲۴۳ روز زمینی طول می‌کشد."
-  }
+const fallbackTips = [
+  { category: "دانستنی علمی", title: "چرا آسمان آبی دیده می‌شود؟", body: "نور خورشید از رنگ‌های گوناگون تشکیل شده است. مولکول‌های هوا نور آبی را بیشتر از نور قرمز پراکنده می‌کنند و همین پراکندگی باعث می‌شود آسمان در روز آبی دیده شود.", reading_minutes: 1 },
+  { category: "طبیعت", title: "چرا برگ‌ها سبز هستند؟", body: "برگ‌ها رنگ‌دانه‌ای به نام کلروفیل دارند. این ماده بخش زیادی از نور قرمز و آبی را برای فتوسنتز جذب می‌کند و نور سبز بیشتر بازتاب می‌شود؛ به همین دلیل برگ‌ها سبز به نظر می‌رسند.", reading_minutes: 1 },
+  { category: "فناوری", title: "GPS چگونه موقعیت را پیدا می‌کند؟", body: "ماهواره‌های GPS زمان ارسال سیگنال را در پیام خود دارند. گیرنده با سنجش زمان رسیدن سیگنال چند ماهواره، فاصله تقریبی خود تا آن‌ها را محاسبه می‌کند و موقعیتش را به دست می‌آورد.", reading_minutes: 1 },
+  { category: "فضا", title: "چرخش زهره چقدر طول می‌کشد؟", body: "زهره بسیار آهسته و در جهت مخالف بیشتر سیاره‌ها به دور محور خود می‌چرخد. یک چرخش آن حدود ۲۴۳ روز زمینی طول می‌کشد؛ در حالی که گردش کاملش به دور خورشید حدود ۲۲۵ روز است.", reading_minutes: 1 },
+  { category: "اقیانوس", title: "چرا صدا در آب سریع‌تر حرکت می‌کند؟", body: "ذرات آب به هم نزدیک‌تر از ذرات هوا هستند و ارتعاش صوتی را سریع‌تر منتقل می‌کنند. سرعت صوت در آب در شرایط معمول حدود ۱۵۰۰ متر بر ثانیه است؛ در هوا نزدیک دمای اتاق حدود ۳۴۳ متر بر ثانیه است.", reading_minutes: 1 },
+  { category: "زمین‌شناسی", title: "چرا یخ روی آب شناور می‌ماند؟", body: "هنگام یخ‌زدن، مولکول‌های آب ساختاری بازتر تشکیل می‌دهند و حجم آب افزایش می‌یابد. در نتیجه چگالی یخ از آب مایع کمتر می‌شود و یخ روی سطح آب می‌ماند.", reading_minutes: 1 },
+  { category: "نجوم", title: "ماه هر سال کمی از زمین دورتر می‌شود", body: "اندازه‌گیری‌های لیزری نشان می‌دهند ماه به طور متوسط حدود ۳٫۸ سانتی‌متر در سال از زمین دور می‌شود. این تغییر آهسته به انتقال انرژی از چرخش زمین به مدار ماه مربوط است.", reading_minutes: 1 },
+  { category: "جانوران", title: "اختاپوس سه قلب دارد", body: "اختاپوس‌ها سه قلب دارند: دو قلب خون را به آبشش‌ها می‌فرستند و قلب سوم آن را به بخش‌های دیگر بدن پمپ می‌کند. خون آن‌ها به دلیل وجود پروتئین هموسیانین، رنگی متمایل به آبی دارد.", reading_minutes: 1 },
+  { category: "آب‌وهوا", title: "چرا ستاره‌ها چشمک می‌زنند؟", body: "نور ستاره‌ها هنگام عبور از لایه‌های متلاطم جو زمین کمی خم می‌شود. تغییر پیوسته مسیر نور باعث می‌شود روشنایی ظاهری ستاره از دید ما نوسان کند؛ این پدیده چشمک‌زدن نام دارد.", reading_minutes: 1 },
+  { category: "فیزیک", title: "صدا در خلأ شنیده نمی‌شود", body: "صدا برای حرکت به ماده‌ای مانند هوا، آب یا جامدات نیاز دارد. در خلأ ذره‌ای وجود ندارد که ارتعاش را از نقطه‌ای به نقطه دیگر منتقل کند؛ بنابراین صدا در فضای خالی منتشر نمی‌شود.", reading_minutes: 1 },
+  { category: "زیست‌شناسی", title: "بدن استخوان‌ها را پیوسته بازسازی می‌کند", body: "استخوان بافتی زنده است. سلول‌هایی بخشی از بافت قدیمی را تجزیه می‌کنند و سلول‌های دیگر مواد تازه می‌سازند؛ این فرایند به حفظ استحکام استخوان و سازگاری آن با نیازهای بدن کمک می‌کند.", reading_minutes: 1 },
+  { category: "جغرافیا", title: "بخش زیادی از هوای زمین نیتروژن است", body: "هوای خشک نزدیک سطح زمین تقریباً ۷۸ درصد نیتروژن و ۲۱ درصد اکسیژن دارد. بیشتر بخش باقی‌مانده را گازهایی مانند آرگون و مقدار کمی دی‌اکسیدکربن تشکیل می‌دهند.", reading_minutes: 1 },
+  { category: "فضا", title: "زحل چگالی متوسط کمی دارد", body: "چگالی متوسط زحل از چگالی آب کمتر است. این موضوع به ترکیب عمدتاً گازی و اندازه بسیار بزرگ این سیاره مربوط می‌شود؛ البته زحل سطح جامد و اقیانوس واقعی برای شناور شدن ندارد.", reading_minutes: 1 },
+  { category: "حشرات", title: "زنبور عسل با حرکت به هم‌نوعانش پیام می‌دهد", body: "زنبورهای عسل با نوعی حرکت به نام رقص تکان‌دار، اطلاعاتی درباره جهت و فاصله منبع غذا منتقل می‌کنند. زاویه حرکت نسبت به جهت عمودی در کندو، جهت تقریبی غذا نسبت به خورشید را نشان می‌دهد.", reading_minutes: 1 },
+  { category: "زمین", title: "شفق قطبی چگونه پدید می‌آید؟", body: "ذرات باردار خورشیدی با میدان مغناطیسی زمین هدایت می‌شوند و در نواحی قطبی با گازهای جو برخورد می‌کنند. این برخوردها انرژی گازها را تغییر می‌دهد و هنگام بازگشت به حالت عادی، نور رنگی تولید می‌شود.", reading_minutes: 1 },
+  { category: "اقیانوس", title: "نهنگ آبی بزرگ‌ترین جانور شناخته‌شده است", body: "نهنگ آبی بزرگ‌ترین جانور شناخته‌شده در تاریخ زمین است. با وجود اندازه بسیار بزرگ، غذای اصلی آن جانوران ریز دریایی به نام کریل هستند که با حجم زیاد آب به دست می‌آورد.", reading_minutes: 1 },
+  { category: "طبیعت", title: "رنگ پاییزی برگ‌ها از کجا می‌آید؟", body: "با کوتاه‌شدن روزها و کاهش دما، تولید کلروفیل در بسیاری از درختان کم می‌شود و کلروفیل موجود تجزیه می‌شود. در نتیجه رنگ‌دانه‌های زرد و نارنجی که پیش‌تر زیر رنگ سبز پنهان بودند، دیده می‌شوند.", reading_minutes: 1 },
+  { category: "جغرافیا", title: "قطب جنوب یک بیابان سرد است", body: "بیابان به منطقه‌ای گفته می‌شود که بارش سالانه آن بسیار کم باشد. بخش‌های بزرگی از قطب جنوب بارش اندکی دریافت می‌کنند؛ بنابراین با وجود پوشش یخی، از نظر اقلیمی بیابان به شمار می‌روند.", reading_minutes: 1 },
+  { category: "نورشناسی", title: "منشور نور سفید را به رنگ‌ها جدا می‌کند", body: "ضریب شکست شیشه برای طول‌موج‌های مختلف نور یکسان نیست. به همین دلیل رنگ‌های نور سفید هنگام عبور از منشور به اندازه‌های متفاوت خم می‌شوند و طیفی از رنگ‌ها دیده می‌شود.", reading_minutes: 1 },
+  { category: "دریا", title: "جزر و مد بیشتر با گرانش ماه ارتباط دارد", body: "گرانش ماه آب اقیانوس‌ها را به شکل برآمدگی‌هایی در دو سوی زمین تغییر می‌دهد. چرخش زمین باعث می‌شود بسیاری از سواحل در طول شبانه‌روز دوره‌های بالا و پایین رفتن سطح آب را تجربه کنند؛ خورشید نیز اثر دارد.", reading_minutes: 1 },
+  { category: "جانوران", title: "خفاش‌ها از پژواک برای جهت‌یابی استفاده می‌کنند", body: "بسیاری از خفاش‌ها صداهای فراصوت تولید می‌کنند و پژواک آن را می‌شنوند. زمان و ویژگی پژواک به آن‌ها کمک می‌کند فاصله و موقعیت موانع یا شکار را در تاریکی تشخیص دهند.", reading_minutes: 1 },
+  { category: "فیزیک", title: "رعد، صدای گرم‌شدن ناگهانی هواست", body: "صاعقه هوای اطراف مسیر خود را در زمانی بسیار کوتاه به شدت گرم می‌کند. هوای گرم‌شده ناگهان منبسط می‌شود و موج فشاری ایجاد می‌کند که آن را به شکل صدای رعد می‌شنویم.", reading_minutes: 1 },
+  { category: "گیاه‌شناسی", title: "گیاهان در فتوسنتز انرژی نور را ذخیره می‌کنند", body: "گیاهان سبز با کمک نور، آب و دی‌اکسیدکربن مواد قندی می‌سازند و اکسیژن آزاد می‌کنند. انرژی نور در پیوندهای شیمیایی مواد ساخته‌شده ذخیره می‌شود و بعداً برای رشد و فعالیت گیاه به کار می‌رود.", reading_minutes: 1 },
+  { category: "نجوم", title: "نور خورشید چند دقیقه تا زمین راه دارد", body: "نور برای رسیدن از خورشید به زمین به طور متوسط حدود ۸ دقیقه و ۲۰ ثانیه زمان نیاز دارد. بنابراین تصویری که از خورشید می‌بینیم، وضعیت آن را چند دقیقه پیش نشان می‌دهد.", reading_minutes: 1 },
+  { category: "زمین‌شناسی", title: "هسته درونی زمین جامد است", body: "هسته درونی زمین عمدتاً از آهن و نیکل تشکیل شده است. دمای آن بسیار بالاست، اما فشار عظیم در مرکز زمین مانع ذوب‌شدن آن می‌شود و این بخش را جامد نگه می‌دارد.", reading_minutes: 1 },
+  { category: "فناوری", title: "فیبر نوری داده را با پالس‌های نور منتقل می‌کند", body: "در کابل فیبر نوری، اطلاعات به شکل پالس‌های نور در رشته‌های بسیار باریک شیشه یا پلاستیک حرکت می‌کنند. بازتاب داخلی نور کمک می‌کند سیگنال در طول مسیر هدایت شود و داده با سرعت بالا منتقل شود.", reading_minutes: 1 },
+  { category: "اقلیم", title: "اقیانوس‌ها در تنظیم آب‌وهوای زمین نقش دارند", body: "آب اقیانوس‌ها گرما را جذب و جابه‌جا می‌کند و جریان‌های دریایی آن را میان مناطق مختلف پخش می‌کنند. این فرایند بر دمای ساحل‌ها، بارش و الگوهای آب‌وهوایی اثر می‌گذارد.", reading_minutes: 1 },
+  { category: "شیمی", title: "زنگ‌زدگی یک واکنش شیمیایی است", body: "زنگ‌زدگی آهن زمانی رخ می‌دهد که آهن در حضور آب و اکسیژن واکنش دهد و ترکیبات اکسید آهن تشکیل شوند. پوشش رنگ یا روغن با جداکردن آهن از آب و هوا می‌تواند سرعت این فرایند را کم کند.", reading_minutes: 1 },
+  { category: "جانوران", title: "پنگوئن‌ها پر دارند و پرواز نمی‌کنند", body: "پنگوئن‌ها پرهای متراکم و لایه‌ای از چربی دارند که به حفظ گرمای بدن در آب سرد کمک می‌کند. بال‌های آن‌ها برای شنا و حرکت زیر آب سازگار شده‌اند، نه پرواز در هوا.", reading_minutes: 1 },
+  { category: "ریاضی", title: "عدد صفر نقش مهمی در ارزش مکانی دارد", body: "در دستگاه ده‌دهی، صفر می‌تواند جای خالی یک مرتبه را نشان دهد. برای نمونه، صفر در عدد ۲۰۵ مشخص می‌کند که در مرتبه دهگان مقداری وجود ندارد و جایگاه رقم‌ها را حفظ می‌کند.", reading_minutes: 1 }
 ];
+
+function getTehranDateKey() {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Tehran", year: "numeric", month: "2-digit", day: "2-digit"
+  }).formatToParts(new Date());
+  const pick = type => parts.find(part => part.type === type)?.value || "";
+  return `${pick("year")}-${pick("month")}-${pick("day")}`;
+}
+
+function getTipStorage(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch { return fallback; }
+}
+
+function tipStableKey(tip, index) {
+  return tip?.id ? `db:${tip.id}` : `fallback:${tip?.title || index}`;
+}
+
+function findNextUnseenTipIndex(startIndex, history) {
+  if (!tips.length) return -1;
+  const seen = new Set(history);
+  for (let offset = 0; offset < tips.length; offset++) {
+    const index = (startIndex + offset + tips.length) % tips.length;
+    if (!seen.has(tipStableKey(tips[index], index))) return index;
+  }
+  return -1;
+}
+
+function markTipAsSeen(index) {
+  if (index < 0 || !tips[index]) return;
+  currentTipIndex = index;
+  const history = getTipStorage(TIP_HISTORY_KEY, []);
+  const seen = Array.isArray(history) ? history : [];
+  const key = tipStableKey(tips[index], index);
+  if (!seen.includes(key)) seen.push(key);
+  try {
+    localStorage.setItem(TIP_HISTORY_KEY, JSON.stringify(seen.slice(-500)));
+    localStorage.setItem(TIP_DAILY_KEY, JSON.stringify({ date: getTehranDateKey(), key }));
+  } catch { /* storage may be disabled */ }
+  renderTip();
+}
+
+async function loadDailyTips() {
+  let loadedTips = [];
+  try {
+    if (typeof supabaseClient !== "undefined" && supabaseClient) {
+      const { data, error } = await supabaseClient
+        .from("tip_articles")
+        .select("id,title,category,body,reading_minutes,published_at")
+        .eq("status", "published")
+        .order("published_at", { ascending: false, nullsFirst: false })
+        .order("title", { ascending: true });
+      if (error) throw error;
+      const uniqueTitles = new Set();
+      loadedTips = (Array.isArray(data) ? data : []).filter(item => {
+        const title = String(item?.title || "").trim();
+        const body = String(item?.body || "").trim();
+        const key = title.replace(/\s+/g, " ").toLocaleLowerCase();
+        if (!title || !body || uniqueTitles.has(key)) return false;
+        uniqueTitles.add(key);
+        return true;
+      }).map(item => ({
+        id: item.id,
+        category: String(item.category || "دانستنی"),
+        title: String(item.title),
+        body: String(item.body),
+        reading_minutes: Math.max(1, Math.min(5, Number(item.reading_minutes) || 1))
+      }));
+    }
+  } catch (error) {
+    console.warn("Published tip articles could not be loaded; using the built-in library.", error);
+  }
+
+  const knownTitles = new Set(loadedTips.map(item => item.title.replace(/\s+/g, " ").toLocaleLowerCase()));
+  const supplementalTips = fallbackTips.filter(item => {
+    const key = item.title.replace(/\s+/g, " ").toLocaleLowerCase();
+    if (knownTitles.has(key)) return false;
+    knownTitles.add(key);
+    return true;
+  });
+  tips = [...loadedTips, ...supplementalTips];
+  const today = getTehranDateKey();
+  const daily = getTipStorage(TIP_DAILY_KEY, null);
+  let chosenIndex = -1;
+  if (daily?.date === today && daily?.key) {
+    chosenIndex = tips.findIndex((tip, index) => tipStableKey(tip, index) === daily.key);
+  }
+
+  if (chosenIndex < 0) {
+    const history = getTipStorage(TIP_HISTORY_KEY, []);
+    const safeHistory = Array.isArray(history) ? history : [];
+    const dateNumber = Number(today.replace(/-/g, "")) || 0;
+    chosenIndex = findNextUnseenTipIndex(dateNumber % Math.max(1, tips.length), safeHistory);
+    if (chosenIndex < 0) {
+      try { localStorage.removeItem(TIP_HISTORY_KEY); } catch { /* storage may be disabled */ }
+      chosenIndex = dateNumber % Math.max(1, tips.length);
+    }
+    try {
+      localStorage.setItem(TIP_DAILY_KEY, JSON.stringify({ date: today, key: tipStableKey(tips[chosenIndex], chosenIndex) }));
+    } catch { /* storage may be disabled */ }
+  }
+  markTipAsSeen(chosenIndex);
+}
 
 function renderTip() {
   const tip = tips[currentTipIndex];
-
   if (!tip) return;
-
   const category = getElement("tip-category");
   const title = getElement("tip-title");
   const body = getElement("tip-body");
   const readingTime = getElement("tip-reading-time");
-
   if (category) category.textContent = tip.category;
   if (title) title.textContent = tip.title;
   if (body) body.textContent = tip.body;
-
   if (readingTime) {
-    readingTime.textContent = "زمان مطالعه: کمتر از یک دقیقه";
+    const minutes = Math.max(1, Math.min(5, Number(tip.reading_minutes) || 1));
+    readingTime.textContent = `زمان مطالعه: حدود ${toFaDigits(minutes)} دقیقه`;
   }
+}
+
+function showNextUnseenTip() {
+  if (!tips.length) return;
+  const history = getTipStorage(TIP_HISTORY_KEY, []);
+  const safeHistory = Array.isArray(history) ? history : [];
+  let nextIndex = findNextUnseenTipIndex(currentTipIndex + 1, safeHistory);
+  if (nextIndex < 0) {
+    try { localStorage.removeItem(TIP_HISTORY_KEY); } catch { /* storage may be disabled */ }
+    nextIndex = (currentTipIndex + 1) % tips.length;
+  }
+  markTipAsSeen(nextIndex);
 }
 
 // ----------------------------------
@@ -1934,13 +2069,8 @@ function bindPageEvents() {
     }
   });
 
-  // نکته بعدی
-  getElement("next-tip")?.addEventListener("click", () => {
-    currentTipIndex =
-      (currentTipIndex + 1) % tips.length;
-
-    renderTip();
-  });
+  // نکته بعدی؛ تا پیش از نمایش همه مطالب، مورد تکراری نشان داده نمی‌شود.
+  getElement("next-tip")?.addEventListener("click", showNextUnseenTip);
 
   // ثبت واقعی پیشنهاد سؤال در پایگاه داده
   getElement("suggest-form")?.addEventListener("submit", async event => {
@@ -2026,7 +2156,7 @@ function initAtheria() {
   syncEitaaBackButton("home");
 
   bindPageEvents();
-  renderTip();
+  void loadDailyTips();
 
   ensureAtheriaSession()
     .then(async () => {
